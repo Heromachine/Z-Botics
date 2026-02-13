@@ -38,8 +38,7 @@ var weapons = {
         fireMode: "auto",
         damage: 50,
         bulletSpeed: 15,
-        adsZoom: 1.5,
-        useScope: true         // Has picture-in-picture scope for testing
+        adsZoom: 1.5
     },
     rifle: {
         name: "Rifle",
@@ -81,8 +80,7 @@ var weapons = {
         fireMode: "semi",
         damage: 100,
         bulletSpeed: 20,
-        adsZoom: 4.0,          // 4x scope zoom (base)
-        useScope: true,        // Has picture-in-picture scope
+        adsZoom: 4.0,
         ccdOnly: true          // No hitscan, CCD only for realistic bullet travel
     }
 };
@@ -147,18 +145,13 @@ var minimapZoomRange=200;  // Minimap zoom range in world units (10-300)
 var sideViewZoomRange=300; // Side view zoom range in world units (10-500)
 var roboticsMode=true;     // Disable gun systems and show robotics HUD
 
-// Sniper scope mode - modular scope system
-var scopeMode = 'forward';  // 'forward' or 'focal'
-var activeScope = null;     // Will be set to ScopeForwardPosition or ScopeFocalLength
-
 // UI Scale settings
 var uiScale={
     all: 1.0,
     crosshair: 1.0,
     healthbar: 1.0,
     jumpbar: 1.0,
-    minimap: 1.0,
-    weaponUI: 1.0
+    minimap: 1.0
 };
 
 var gamepad={

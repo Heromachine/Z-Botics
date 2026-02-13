@@ -20,11 +20,5 @@ function DetectMouseMove(e){
 }
 
 function DetectMouseWheel(e){
-    // Only handle zoom when ADS with sniper scope
-    var currentSlot = playerWeapons[currentWeaponIndex];
-    var currentWeapon = weapons[currentSlot.type];
-    if(input.aimToggled && currentWeapon.useScope && activeScope){
-        e.preventDefault();
-        activeScope.handleZoom(e.deltaY);
-    }
+    // Mouse wheel currently unused.
 }

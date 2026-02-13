@@ -18,8 +18,7 @@ VoxelSpace-master/
 ├── modules/                 # JavaScript modules (have functions)
 │   ├── displayConfig.js     # Display config with helper functions
 │   ├── weaponConfig.js      # Weapon helpers (getWeaponLength, etc.)
-│   ├── scopeForwardPosition.js  # Forward position scope renderer
-│   └── scopeFocalLength.js  # Crop zoom scope renderer
+│   └── (optional modules removed)
 └── index.html               # Main game file with ConfigLoader
 ```
 
@@ -57,7 +56,7 @@ reloadJsonConfigs()
   "camera": { "fov": 90, "pitchOffset": 0, "targetFPS": 60 },
   "player": { "playerHeight": 80, "normalHeight": 80, ... },
   "bullet": { "bulletSize": 2.0, "barrelDistance": 5 },
-  "scope": { "mode": "crop" }
+  "debug": { "showGMD": true }
 }
 ```
 

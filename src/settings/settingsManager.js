@@ -156,14 +156,6 @@ function setupSliders() {
         });
     });
 
-    // Scope mode toggle buttons
-    document.getElementById('scopeModeForward').addEventListener('click', function() {
-        setScopeMode('forward');
-    });
-    document.getElementById('scopeModeFocal').addEventListener('click', function() {
-        setScopeMode('focal');
-    });
-
     // Camera FOV slider
     document.getElementById('fov').addEventListener('input', function(e){
         camera.baseFocalLength = parseInt(e.target.value);
@@ -401,7 +393,6 @@ function setupSliders() {
         uiScale.healthbar = scale;
         uiScale.jumpbar = scale;
         uiScale.minimap = scale;
-        uiScale.weaponUI = scale;
         // Update slider displays
         document.getElementById('uiScaleCrosshair').value = scale;
         document.getElementById('uiScaleCrosshair-value').innerText = scale.toFixed(1);
@@ -411,8 +402,6 @@ function setupSliders() {
         document.getElementById('uiScaleJumpbar-value').innerText = scale.toFixed(1);
         document.getElementById('uiScaleMinimap').value = scale;
         document.getElementById('uiScaleMinimap-value').innerText = scale.toFixed(1);
-        document.getElementById('uiScaleWeaponUI').value = scale;
-        document.getElementById('uiScaleWeaponUI-value').innerText = scale.toFixed(1);
         applyUIScales();
     });
     document.getElementById('uiScaleCrosshair').addEventListener('input', function(e){
@@ -443,12 +432,6 @@ function setupSliders() {
         sideViewZoomRange = parseInt(e.target.value);
         document.getElementById('sideViewZoomRange-value').innerText = sideViewZoomRange;
     });
-    document.getElementById('uiScaleWeaponUI').addEventListener('input', function(e){
-        uiScale.weaponUI = parseFloat(e.target.value);
-        document.getElementById('uiScaleWeaponUI-value').innerText = uiScale.weaponUI.toFixed(1);
-        applyUIScales();
-    });
-
     // Initialize sliders with ADS values
     updateGunSliders();
     updateBarrelSliders();
@@ -527,11 +510,9 @@ function getAllSettings() {
         uiScaleHealthbar: uiScale.healthbar,
         uiScaleJumpbar: uiScale.jumpbar,
         uiScaleMinimap: uiScale.minimap,
-        uiScaleWeaponUI: uiScale.weaponUI,
         minimapZoomRange: minimapZoomRange,
         sideViewZoomRange: sideViewZoomRange,
-        // Scope and debug
-        scopeMode: scopeMode,
+        // Debug
         showHitRanges: showHitRanges,
         showGMD: showGMD,
         showMinimaps: showMinimaps,
@@ -682,11 +663,6 @@ function applySettings(s) {
         document.getElementById('uiScaleMinimap').value = s.uiScaleMinimap;
         document.getElementById('uiScaleMinimap-value').innerText = s.uiScaleMinimap.toFixed(1);
     }
-    if (s.uiScaleWeaponUI !== undefined) {
-        uiScale.weaponUI = s.uiScaleWeaponUI;
-        document.getElementById('uiScaleWeaponUI').value = s.uiScaleWeaponUI;
-        document.getElementById('uiScaleWeaponUI-value').innerText = s.uiScaleWeaponUI.toFixed(1);
-    }
     if (s.minimapZoomRange !== undefined) {
         minimapZoomRange = s.minimapZoomRange;
         document.getElementById('minimapZoomRange').value = s.minimapZoomRange;
@@ -696,9 +672,6 @@ function applySettings(s) {
         sideViewZoomRange = s.sideViewZoomRange;
         document.getElementById('sideViewZoomRange').value = s.sideViewZoomRange;
         document.getElementById('sideViewZoomRange-value').innerText = s.sideViewZoomRange;
-    }
-    if (s.scopeMode !== undefined) {
-        setScopeMode(s.scopeMode);
     }
     // Debug/GMD
     if (s.showHitRanges !== undefined) {

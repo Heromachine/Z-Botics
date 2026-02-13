@@ -318,18 +318,13 @@ function UpdateCamera(){
     var isShooting = input.shoot || input.gpShoot;
     var isAiming = input.aimToggled;
 
-    // ADS handling - Camera 1 (main) stays normal, scope uses Camera 2
+    // ADS handling
     var fx = -Math.sin(camera.angle);
     var fy = -Math.cos(camera.angle);
 
-    // Update scope camera state (Camera 2 for PiP) - using modular scope system
-    if (activeScope) {
-        activeScope.updateCamera(isAiming, currentWeapon.useScope);
-    }
-
-    // Main camera (Camera 1) - normal ADS behavior, unchanged for scoped weapons
-    var adsForwardDistance = currentWeapon.useScope ? 0 : (currentWeapon.adsZoom - 1) * 30;
-    var targetOffset = isAiming && !currentWeapon.useScope ? adsForwardDistance : 0;
+    // Main camera (Camera 1) ADS behavior
+    var adsForwardDistance = (currentWeapon.adsZoom - 1) * 30;
+    var targetOffset = isAiming ? adsForwardDistance : 0;
     camera.adsOffset += (targetOffset - camera.adsOffset) * 0.15;
 
     // Keep main camera focal length constant
@@ -374,10 +369,7 @@ function UpdateCamera(){
     // Update crosshair style based on ADS and current weapon
     var crosshair = document.getElementById('crosshair');
     if(crosshair){
-        // Hide crosshair when using scope (scope has its own reticle)
-        if(isAiming && currentWeapon.useScope){
-            crosshair.style.display = 'none';
-        } else if(isAiming){
+        if(isAiming){
             crosshair.style.display = 'block';
             crosshair.style.borderColor = currentWeapon.color;
             crosshair.style.width = '6px';

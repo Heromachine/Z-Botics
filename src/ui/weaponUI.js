@@ -4,7 +4,7 @@
 "use strict";
 
 function DrawWeaponUI(ctx) {
-    var scale = uiScale.weaponUI;
+    var scale = uiScale.all;
     var sw = screendata.canvas.width;
     var sh = screendata.canvas.height;
 

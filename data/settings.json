@@ -20,15 +20,11 @@
     "crosshair": 0.7,
     "healthbar": 0.7,
     "jumpbar": 0.7,
-    "minimap": 0.7,
-    "weaponUI": 0.7
+    "minimap": 0.7
   },
   "minimap": {
     "zoomRange": 200,
     "sideViewZoomRange": 300
-  },
-  "scope": {
-    "mode": "focal"
   },
   "debug": {
     "showHitRanges": true,

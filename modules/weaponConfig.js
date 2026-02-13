@@ -87,12 +87,11 @@ var WeaponConfig = {
 
             // Accuracy
             hipSpread: 0.10,        // Poor hip fire (long barrel)
-            adsSpread: 0.005,       // Extremely accurate when scoped
+            adsSpread: 0.005,       // Extremely accurate when aiming
 
             // Visual representation
             barrelLengthRatio: 0.55, // Longer barrel
             stockLengthRatio: 0.30,  // Stock
-            scopeScale: 0.08,        // Scope size relative to weapon
 
             // Icon display
             iconColor: '#006400',

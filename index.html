@@ -145,8 +145,6 @@
     <label for="drawDistance">Draw Distance: <span id="drawDistance-value">2000</span></label><br>
     <input type="range" id="drawDistance" min="500" max="5000" value="2000" style="width:100%;"><br>
 
-    <label for="frames">Frames: <span id="frames-value">0</span></label><br>
-    <input type="range" id="frames" min="0" max="1000" value="0" style="width:100%;">
   </div>
 
   <!-- Player Tab -->
@@ -289,16 +287,6 @@
     <label for="sideViewZoomRange">Side View Zoom: <span id="sideViewZoomRange-value">300</span> (Z key)</label><br>
     <input type="range" id="sideViewZoomRange" min="10" max="500" step="10" value="300" style="width:100%;"><br>
 
-    <label for="uiScaleWeaponUI">Weapon UI: <span id="uiScaleWeaponUI-value">1.0</span>x</label><br>
-    <input type="range" id="uiScaleWeaponUI" min="0.5" max="2.0" step="0.1" value="1.0" style="width:100%;"><br>
-
-    <hr style="border-color:#555;margin:8px 0;">
-    <b style="font-size:10px;">Sniper Scope Mode:</b><br>
-    <div style="margin-top:5px;">
-      <button id="scopeModeForward" style="padding:4px 8px;background:#4CAF50;color:white;border:none;cursor:pointer;font-size:10px;">Forward Position</button>
-      <button id="scopeModeFocal" style="padding:4px 8px;background:#555;color:white;border:none;cursor:pointer;font-size:10px;">Focal Length</button>
-    </div>
-    <div id="scopeModeDesc" style="margin-top:5px;font-size:9px;color:#888;">Camera moves forward (may clip through walls)</div>
   </div>
 
   <!-- GMD (Gun Mechanics Debug) Tab -->
@@ -362,8 +350,6 @@
 <!-- ===================================== -->
 <script src="modules/displayConfig.js"></script>
 <script src="modules/weaponConfig.js"></script>
-<script src="modules/scopeForwardPosition.js"></script>
-<script src="modules/scopeFocalLength.js"></script>
 
 <!-- ===================================== -->
 <!-- src/ files - Core Foundation         -->
@@ -392,11 +378,6 @@
 <!-- ===================================== -->
 <script src="src/weapons/gunMechanics.js"></script>
 <script src="src/weapons/gunRenderer.js"></script>
-
-<!-- ===================================== -->
-<!-- src/ files - Scope                   -->
-<!-- ===================================== -->
-<script src="src/scope/scopeManager.js"></script>
 
 <!-- ===================================== -->
 <!-- src/ files - UI                      -->

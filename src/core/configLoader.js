@@ -188,9 +188,6 @@ var ConfigLoader = {
                     zoomRange: typeof minimapZoomRange !== 'undefined' ? minimapZoomRange : 200,
                     sideViewZoomRange: typeof sideViewZoomRange !== 'undefined' ? sideViewZoomRange : 300
                 },
-                scope: {
-                    mode: typeof scopeMode !== 'undefined' ? scopeMode : 'crop'
-                },
                 debug: {
                     showHitRanges: typeof showHitRanges !== 'undefined' ? showHitRanges : true,
                     showGMD: typeof showGMD !== 'undefined' ? showGMD : true,
