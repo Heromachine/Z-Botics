@@ -98,7 +98,7 @@ function toggleDebugUI(){
     debugUIVisible = !debugUIVisible;
     var display = debugUIVisible ? 'block' : 'none';
     // Hide/show non-gaming UI elements
-    var debugElements = ['controls', 'fps', 'info', 'lastbulletpos', 'lastbulletscreen', 'lastbulletdestroyedpos', 'lastbulletdestroyedreason', 'playerposition', 'playerrotation'];
+    var debugElements = ['controls', 'fps', 'info', 'playerposition', 'playerrotation'];
     debugElements.forEach(function(id){
         var el = document.getElementById(id);
         if(el) el.style.display = display;

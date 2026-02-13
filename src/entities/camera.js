@@ -166,6 +166,8 @@ function UpdateCamera(){
     var current=Date.now(),deltaTime=(current-time)*0.03,
         isSprinting = input.sprint || input.gpSprint,
         baseSpeed=player.moveSpeed*(isSprinting?player.sprintMultiplier:1)*deltaTime,nx,ny,slopeMult;
+    var prevX = camera.x;
+    var prevY = camera.y;
 
     // Gamepad look (Right Stick)
     if(input.lookX !== 0 || input.lookY !== 0){
@@ -251,6 +253,21 @@ function UpdateCamera(){
         player.jumpChargeTime = 0;
         if(jumpBar) jumpBar.style.display = 'none';
         if(jumpCharge) jumpCharge.style.width = '0%';
+    }
+
+    if (roboticsMode) {
+        // Disable all combat interactions while preserving movement physics.
+        input.shoot = false;
+        input.reload = false;
+        input.swapWeapon = false;
+        input.pickupWeapon = false;
+        input.gpShoot = false;
+        input.gpReload = false;
+        input.gpSwapWeapon = false;
+        input.gpPickupWeapon = false;
+        nearbyWeapon = null;
+        updateRoboticsHud(current, prevX, prevY, deltaTime);
+        return;
     }
 
     // Weapon swap (Q key or Y button)
@@ -620,10 +637,20 @@ function UpdateCamera(){
     document.getElementById('debug-bulletcount').innerText=`${wepDef.name}: ${wepSlot.ammo}/${wepDef.maxMagazine}${wepSlot.isReloading ? ' [RELOADING]' : ''}`;
     document.getElementById('debug-playerposition').innerText=`(${camera.x.toFixed(1)}, ${camera.y.toFixed(1)}, ${camera.height.toFixed(1)})`;
     document.getElementById('debug-playerrotation').innerText=`${(camera.angle*180/Math.PI).toFixed(1)}°, ${(camera.horizon*90/500).toFixed(1)}°`;
-    document.getElementById('debug-lastbulletpos').innerText=lastBullet?`(${lastBullet.x.toFixed(1)}, ${lastBullet.y.toFixed(1)}, ${lastBullet.z.toFixed(1)})`:`None`;
-    document.getElementById('debug-lastbulletscreen').innerText=lastBulletScreen?`(${lastBulletScreen.x.toFixed(0)}, ${lastBulletScreen.y.toFixed(0)}) z:${lastBulletScreen.z.toFixed(1)}`:`None`;
-    document.getElementById('debug-lastbulletdestroyedpos').innerText=lastBulletDestroyedPos?`(${lastBulletDestroyedPos.x.toFixed(1)}, ${lastBulletDestroyedPos.y.toFixed(1)}, ${lastBulletDestroyedPos.z.toFixed(1)})`:`None`;
-    document.getElementById('debug-lastbulletdestroyedreason').innerText=lastBulletDestroyedReason?`${lastBulletDestroyedReason}`:`None`;
 
+    updateRoboticsHud(current, prevX, prevY, deltaTime);
+}
+
+function updateRoboticsHud(current, prevX, prevY, deltaTime) {
+    var horizontalSpeed = Math.hypot(camera.x - prevX, camera.y - prevY) / Math.max(deltaTime, 0.001);
+    var maxExpected = player.moveSpeed * player.sprintMultiplier;
+    var speedPct = Math.min(100, (horizontalSpeed / Math.max(maxExpected, 0.1)) * 100);
+    var speedBar = document.getElementById('health');
+    var speedText = document.getElementById('speedText');
+    if (speedBar) speedBar.style.width = speedPct.toFixed(1) + '%';
+    if (speedText) speedText.innerText = horizontalSpeed.toFixed(1) + ' m/s';
+
+    document.getElementById('debug-playerposition').innerText=`(${camera.x.toFixed(1)}, ${camera.y.toFixed(1)}, ${camera.height.toFixed(1)})`;
+    document.getElementById('debug-playerrotation').innerText=`${(camera.angle*180/Math.PI).toFixed(1)}°, ${(camera.horizon*90/500).toFixed(1)}°`;
     time=current;
 }

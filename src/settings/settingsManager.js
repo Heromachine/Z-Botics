@@ -6,6 +6,61 @@
 var savedSettings = null;
 var editMode = 'ads';  // 'ads' or 'hip' - which mode we're editing
 
+function setupDraggableSettingsPanel() {
+    var panel = document.getElementById('controls');
+    if (!panel || !panel.firstElementChild) return;
+
+    var dragHandle = panel.firstElementChild; // Title bar
+    var dragging = false;
+    var pointerId = null;
+    var offsetX = 0;
+    var offsetY = 0;
+
+    dragHandle.style.cursor = 'move';
+    dragHandle.style.touchAction = 'none';
+
+    function clamp(value, min, max) {
+        return Math.min(Math.max(value, min), max);
+    }
+
+    dragHandle.addEventListener('pointerdown', function(e) {
+        if (e.button !== 0) return;
+
+        var rect = panel.getBoundingClientRect();
+        dragging = true;
+        pointerId = e.pointerId;
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        dragHandle.setPointerCapture(pointerId);
+        document.body.style.userSelect = 'none';
+    });
+
+    dragHandle.addEventListener('pointermove', function(e) {
+        if (!dragging || e.pointerId !== pointerId) return;
+
+        var maxLeft = window.innerWidth - panel.offsetWidth;
+        var maxTop = window.innerHeight - panel.offsetHeight;
+        var nextLeft = clamp(e.clientX - offsetX, 0, maxLeft);
+        var nextTop = clamp(e.clientY - offsetY, 0, maxTop);
+
+        panel.style.left = nextLeft + 'px';
+        panel.style.top = nextTop + 'px';
+    });
+
+    function endDrag(e) {
+        if (!dragging || e.pointerId !== pointerId) return;
+        dragging = false;
+        pointerId = null;
+        document.body.style.userSelect = '';
+    }
+
+    dragHandle.addEventListener('pointerup', endDrag);
+    dragHandle.addEventListener('pointercancel', endDrag);
+}
+
 // Function to update gun sliders to show current mode's values
 function updateGunSliders() {
     var prefix = editMode === 'ads' ? 'ads' : 'hip';
@@ -78,6 +133,8 @@ function setEditMode(mode) {
 
 // Setup all sliders and event listeners
 function setupSliders() {
+    setupDraggableSettingsPanel();
+
     // Tab switching for controls panel
     document.querySelectorAll('.tab-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
@@ -686,6 +743,8 @@ function loadSettings() {
                 savedSettings = JSON.parse(stored);
                 console.log('Loading saved settings from localStorage');
                 applySettings(savedSettings);
+                showMinimaps = true;
+                document.getElementById('showMinimaps').checked = true;
                 if (jsonLoaded) {
                     ConfigLoader.applyWeapons();
                     ConfigLoader.applyGamepad();
@@ -702,6 +761,8 @@ function loadSettings() {
             ConfigLoader.applyGamepad();
             console.log('Settings loaded from data/*.json files');
         }
+        showMinimaps = true;
+        document.getElementById('showMinimaps').checked = true;
     });
 }
 

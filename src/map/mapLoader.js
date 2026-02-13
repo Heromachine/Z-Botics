@@ -77,26 +77,12 @@ function flattenTerrainUnderCube() {
         }
     }
 
-    // Add one fixed heart as a test
-    items.push({
-        type: "heart",
-        x: 20, y: 110, z: getGroundHeight(20,110)+50,
-        dx: 0, dy: 0, dz: 0,
-        image: textures.heart
-    });
-
-    // Spawn a pistol on the ground near player start
-    groundWeapons.push({
-        type: "pistol",
-        x: 40,
-        y: 40,
-        z: getRawTerrainHeight(40, 40)
-    });
-
-    // Spawn random trees on green-ish terrain
-    spawnRandomItems("tree", textures.tree, {
-        step: 8,
-        chance: 0.01,
-        colorCheck: (col) => ((col & 0x00FF00) > 0x004000)
-    });
+    if (showTrees) {
+        // Spawn random trees on green-ish terrain
+        spawnRandomItems("tree", textures.tree, {
+            step: 8,
+            chance: 0.01,
+            colorCheck: (col) => ((col & 0x00FF00) > 0x004000)
+        });
+    }
 }

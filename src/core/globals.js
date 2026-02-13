@@ -142,8 +142,10 @@ var ccdMaxDistance=500;    // Max distance for CCD bullets before despawn
 var showHitRanges=true;    // Show hitscan/CCD radius circles on minimap
 var showGMD=true;          // Show Gun Mechanics Debug overlay
 var showMinimaps=true;     // Show minimaps and legend overlays
+var showTrees=false;       // Toggle tree spawning without removing code
 var minimapZoomRange=200;  // Minimap zoom range in world units (10-300)
 var sideViewZoomRange=300; // Side view zoom range in world units (10-500)
+var roboticsMode=true;     // Disable gun systems and show robotics HUD
 
 // Sniper scope mode - modular scope system
 var scopeMode = 'forward';  // 'forward' or 'focal'

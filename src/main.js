@@ -79,13 +79,9 @@ function Draw(timestamp){
         RenderItems();
         Flip();
         RenderTestTarget();
-        RenderGroundWeapons();
-        RenderGunViewmodel(screendata.context);
-        RenderSniperScope();
+        // Robotics mode: gun rendering disabled.
         DrawMinimap();
-        DrawWeaponUI(screendata.context);
         DrawTouchControls(screendata.context);
-        DrawGunDebugInfo();
         frames++;
     }
     requestAnimationFrame(Draw);
@@ -94,9 +90,8 @@ function Draw(timestamp){
 // Initialize game
 function Init(){
     for(var i=0;i<map.width*map.height;i++){map.color[i]=0xFF007050;map.altitude[i]=0;}
-    LoadMap("C1W;D1");
+    LoadMap("CE;DE");
     OnResizeWindow();
-    loadGunModel();
     loadCubeTexture();
 
     var canvas=document.getElementById("fullscreenCanvas");
@@ -118,16 +113,8 @@ function Init(){
         });
     });
 
-    // Initialize scope mode
-    setScopeMode('forward');
-
-    // Scope mode toggle buttons
-    document.getElementById('scopeModeForward').addEventListener('click', function() {
-        setScopeMode('forward');
-    });
-    document.getElementById('scopeModeFocal').addEventListener('click', function() {
-        setScopeMode('focal');
-    });
+    // Keep minimaps visible for robotics diagnostics.
+    showMinimaps = true;
 
     // Event listeners
     window.onkeydown=DetectKeysDown;
@@ -167,10 +154,12 @@ function Init(){
 
     // Load settings
     loadSettings();
+    startExternalBoxSync();
 
     console.log('Tips:');
     console.log('  - clearVoxelSettings() to reset localStorage');
     console.log('  - reloadJsonConfigs() to reload from data/*.json');
+    console.log('  - python tools/box_drop_trigger.py to move box live');
 }
 
 // Start the game

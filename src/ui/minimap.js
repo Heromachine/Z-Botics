@@ -121,80 +121,6 @@ function DrawMinimap(){
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Draw hitscan and CCD range circles (if enabled)
-    if (showHitRanges) {
-        // Hitscan range (red circle - instant hit zone)
-        if (hitscanDist > 0) {
-            var hitscanRadius = hitscanDist * scale;
-            if (hitscanRadius < size / 2) {  // Only draw if fits on minimap
-                ctx.beginPath();
-                ctx.arc(pcx, pcy, hitscanRadius, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255, 100, 100, 0.8)';
-                ctx.lineWidth = 2;
-                ctx.setLineDash([5, 5]);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-        }
-
-        // CCD max range (blue circle - projectile zone)
-        var ccdRadius = ccdMaxDist * scale;
-        if (ccdRadius < size / 2) {  // Only draw if fits on minimap
-            ctx.beginPath();
-            ctx.arc(pcx, pcy, ccdRadius, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(100, 170, 255, 0.6)';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([10, 5]);
-            ctx.stroke();
-            ctx.setLineDash([]);
-        }
-    }
-
-    // Draw bullets as red dots on minimap
-    var bulletWorldRadius = bulletSize * 2;  // bullet radius in world units
-    items.forEach(function(it){
-        if(it.type === 'bullet'){
-            var bx = (it.x - camera.x) * scale;
-            var by = (it.y - camera.y) * scale;
-            // Only draw if within minimap bounds
-            if(Math.abs(bx) < size/2 && Math.abs(by) < size/2){
-                ctx.beginPath();
-                var bulletRadius = Math.max(2, bulletWorldRadius * scale);  // scale to world, min 2px
-                ctx.arc(pcx + bx, pcy + by, bulletRadius, 0, Math.PI * 2);
-                ctx.fillStyle = 'red';
-                ctx.fill();
-            }
-        }
-    });
-
-    // Draw test target on minimap (red circle with crosshair)
-    if (testTarget.enabled) {
-        var tx = (testTarget.x - camera.x) * scale;
-        var ty = (testTarget.y - camera.y) * scale;
-        if (Math.abs(tx) < size/2 && Math.abs(ty) < size/2) {
-            var targetRadius = testTarget.radius * scale;
-            // Outer ring
-            ctx.beginPath();
-            ctx.arc(pcx + tx, pcy + ty, targetRadius, 0, Math.PI * 2);
-            ctx.strokeStyle = '#ff0000';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            // Inner dot
-            ctx.beginPath();
-            ctx.arc(pcx + tx, pcy + ty, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffff00';
-            ctx.fill();
-            // Crosshair
-            ctx.beginPath();
-            ctx.moveTo(pcx + tx - targetRadius, pcy + ty);
-            ctx.lineTo(pcx + tx + targetRadius, pcy + ty);
-            ctx.moveTo(pcx + tx, pcy + ty - targetRadius);
-            ctx.lineTo(pcx + tx, pcy + ty + targetRadius);
-            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-        }
-    }
 
     // Draw view direction line (blue line - where camera is looking)
     var viewLineLen = 25 * scale;  // 25 world units
@@ -209,84 +135,10 @@ function DrawMinimap(){
     ctx.stroke();
     ctx.restore();
 
-    // Draw barrel direction line (orange line - where gun is aiming)
-    // Use actual gun direction from getGunWorldDirection()
-    var gunDir = getGunWorldDirection();
-    var barrelLineLen = 20 * scale;  // 20 world units
-    ctx.beginPath();
-    ctx.moveTo(pcx, pcy);
-    ctx.lineTo(pcx + gunDir.x * barrelLineLen, pcy + gunDir.y * barrelLineLen);
-    ctx.strokeStyle = 'orange';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Draw gun shape at barrel position
-    var barrelPos = getBarrelWorldPos();
-    var bpx = (barrelPos.x - camera.x) * scale;
-    var bpy = (barrelPos.y - camera.y) * scale;
-    if(Math.abs(bpx) < size/2 && Math.abs(bpy) < size/2){
-        ctx.save();
-        ctx.translate(pcx + bpx, pcy + bpy);
-        // Rotate gun to match barrel direction
-        var gunAngle = Math.atan2(-gunDir.y, -gunDir.x);
-        ctx.rotate(gunAngle);
-
-        // Draw gun shape (top-down silhouette) - realistic size from WeaponConfig
-        var currentSlot = playerWeapons[currentWeaponIndex];
-        var totalPlayerHeight = playerHeightOffset / 0.93;  // Convert eye height to total height
-        var gunWorldLength = WeaponConfig.getWeaponLength(currentSlot.type, totalPlayerHeight);
-        var pxPerUnit = scale;  // pixels per world unit on minimap
-        var gunBodyLen = 0.5 * gunWorldLength * pxPerUnit;
-        var gunBodyWidth = 0.25 * gunWorldLength * pxPerUnit;
-        var barrelLen = 0.5 * gunWorldLength * pxPerUnit;
-        var barrelWidth = 0.15 * gunWorldLength * pxPerUnit;
-        // Ensure minimum visibility
-        gunBodyLen = Math.max(gunBodyLen, 8);
-        gunBodyWidth = Math.max(gunBodyWidth, 4);
-        barrelLen = Math.max(barrelLen, 6);
-        barrelWidth = Math.max(barrelWidth, 2);
-        ctx.beginPath();
-        // Gun body (rectangle)
-        ctx.rect(-gunBodyLen * 0.6, -gunBodyWidth/2, gunBodyLen, gunBodyWidth);
-        // Barrel (longer rectangle)
-        ctx.rect(gunBodyLen * 0.3, -barrelWidth/2, barrelLen, barrelWidth);
-        ctx.fillStyle = 'rgba(80,80,80,0.9)';
-        ctx.fill();
-        ctx.strokeStyle = 'cyan';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Barrel tip marker (cyan dot)
-        var tipRadius = Math.max(2, 0.1 * gunWorldLength * pxPerUnit);
-        ctx.beginPath();
-        ctx.arc(gunBodyLen * 0.3 + barrelLen, 0, tipRadius, 0, Math.PI * 2);
-        ctx.fillStyle = 'cyan';
-        ctx.fill();
-
-        ctx.restore();
-    }
-
-    // Draw bullet spawn position (gray circle - where bullets actually spawn)
-    var spawnX = barrelPos.x + gunDir.x * gunModel.barrelDistance;
-    var spawnY = barrelPos.y + gunDir.y * gunModel.barrelDistance;
-    var spx = (spawnX - camera.x) * scale;
-    var spy = (spawnY - camera.y) * scale;
-    var spawnRadius = Math.max(3, bulletSize * 2 * scale);  // scaled to world units
-    if(Math.abs(spx) < size/2 && Math.abs(spy) < size/2){
-        ctx.beginPath();
-        ctx.arc(pcx + spx, pcy + spy, spawnRadius, 0, Math.PI * 2);
-        ctx.fillStyle = '#888';
-        ctx.fill();
-        ctx.strokeStyle = 'white';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-    }
-
-    // Title with mode indicator
+    // Title
     ctx.fillStyle = 'white';
     ctx.font = '10px Arial';
-    var modeText = gunModel.pivotMode === 'barrel' ? '[ADS]' : '[HIP]';
-    ctx.fillText('OVERHEAD ' + modeText + ' [' + minimapZoomRange + '] Z=zoom', cx + 5, cy + 12);
+    ctx.fillText('OVERHEAD [' + minimapZoomRange + '] Z=zoom', cx + 5, cy + 12);
 
     // === SIDE VIEW MINIMAP ===
     DrawSideView(ctx);
@@ -295,7 +147,7 @@ function DrawMinimap(){
     DrawMinimapLegend(ctx);
 }
 
-// Side view showing terrain profile, player height, and bullets
+// Side view showing terrain profile and player height
 function DrawSideView(ctx){
     var mmScale = uiScale.minimap;
     var width = Math.floor(200 * mmScale);   // minimap width (scaled)
@@ -478,61 +330,6 @@ function DrawSideView(ctx){
     ctx.fillStyle = 'rgba(255,255,0,0.2)';
     ctx.fill();
 
-    // Draw bullets as red dots with direction lines (scaled to world units)
-    var bulletWorldSize = bulletSize * 2;  // bullet diameter in world units
-    items.forEach(function(it){
-        if(it.type === 'bullet'){
-            // Calculate distance along look direction
-            var dx = it.x - camera.x;
-            var dy = it.y - camera.y;
-            var dist = dx * fx + dy * fy;  // project onto look direction
-
-            if(dist > -rangeBack && dist < rangeForward){
-                var p = toScreen(dist, it.z);
-                var bulletR = Math.max(2, bulletWorldSize * Math.min(scaleX, scaleY) / 2);
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, bulletR, 0, Math.PI * 2);
-                ctx.fillStyle = 'red';
-                ctx.fill();
-            }
-        }
-    });
-
-    // Draw test target in side view
-    if (testTarget.enabled) {
-        var tdx = testTarget.x - camera.x;
-        var tdy = testTarget.y - camera.y;
-        var targetDist = tdx * fx + tdy * fy;  // distance along look direction
-
-        if (targetDist > -rangeBack && targetDist < rangeForward) {
-            var targetScreen = toScreen(targetDist, testTarget.z);
-            var targetR = Math.max(4, testTarget.radius * Math.min(scaleX, scaleY));
-
-            // Outer ring
-            ctx.beginPath();
-            ctx.arc(targetScreen.x, targetScreen.y, targetR, 0, Math.PI * 2);
-            ctx.strokeStyle = '#ff0000';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            // Inner dot
-            ctx.beginPath();
-            ctx.arc(targetScreen.x, targetScreen.y, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffff00';
-            ctx.fill();
-
-            // Crosshair lines
-            ctx.beginPath();
-            ctx.moveTo(targetScreen.x - targetR, targetScreen.y);
-            ctx.lineTo(targetScreen.x + targetR, targetScreen.y);
-            ctx.moveTo(targetScreen.x, targetScreen.y - targetR);
-            ctx.lineTo(targetScreen.x, targetScreen.y + targetR);
-            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-        }
-    }
-
     // Draw view direction (blue line - where you're looking/screen center)
     // Use accurate pitch calculation matching the camera projection
     var viewPitch = Math.atan((camera.horizon - screenCenterY) / camera.focalLength);
@@ -547,158 +344,17 @@ function DrawSideView(ctx){
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Get gun barrel position in world space
-    var barrelPos = getBarrelWorldPos();
-    var gunDir = getGunWorldDirection();
-
-    // Calculate gun distance along look direction
-    var gunDx = barrelPos.x - camera.x;
-    var gunDy = barrelPos.y - camera.y;
-    var gunDist = gunDx * fx + gunDy * fy;
-
-    // Calculate gun pitch based on pivot mode
-    var gunPitch;
-    var pivotScreenPos;
-    var gunWorldLength = WeaponConfig.getWeaponLength(playerWeapons[currentWeaponIndex].type, totalPlayerHeight);
-
-    if (gunModel.pivotMode === 'barrel') {
-        // ADS mode: gun follows view direction, pivot at barrel/spawn point
-        gunPitch = -viewPitch;  // Gun matches camera pitch
-        // Pivot point is at barrel position (forward from player)
-        var pivotDist = gunModel.worldForward;
-        var pivotZ = camera.height - gunModel.worldDown + Math.tan(viewPitch) * pivotDist;
-        pivotScreenPos = toScreen(pivotDist, pivotZ);
-    } else {
-        // Hip fire mode: gun uses its own rotation, pivot at grip
-        var horizontalDist = Math.sqrt(gunDir.x * gunDir.x + gunDir.y * gunDir.y);
-        gunPitch = Math.atan2(-gunDir.z, horizontalDist);
-        // Pivot point is at grip (back of gun, close to player)
-        var gripDist = gunModel.worldForward - gunWorldLength * 0.4;  // grip is back from barrel
-        var gripZ = camera.height - gunModel.worldDown;
-        pivotScreenPos = toScreen(gripDist, gripZ);
-    }
-
-    // Draw gun shape (side view silhouette) at pivot point
-    var gunScreen = pivotScreenPos;
-
-    ctx.save();
-    ctx.translate(gunScreen.x, gunScreen.y);
-    ctx.rotate(gunPitch);
-
-    // Draw gun shape (side silhouette) - realistic size from WeaponConfig
-    var currentSlot = playerWeapons[currentWeaponIndex];
-    var pxPerUnit = Math.min(scaleX, scaleY);  // pixels per world unit on side view
-    var gunBodyLen = 0.5 * gunWorldLength * pxPerUnit;
-    var gunBodyH = 0.3 * gunWorldLength * pxPerUnit;
-    var barrelLen = 0.5 * gunWorldLength * pxPerUnit;
-    var barrelH = 0.15 * gunWorldLength * pxPerUnit;
-    var gripLen = 0.2 * gunWorldLength * pxPerUnit;
-    var gripH = 0.35 * gunWorldLength * pxPerUnit;
-    // Ensure minimum visibility
-    gunBodyLen = Math.max(gunBodyLen, 6);
-    gunBodyH = Math.max(gunBodyH, 3);
-    barrelLen = Math.max(barrelLen, 5);
-    barrelH = Math.max(barrelH, 2);
-    gripLen = Math.max(gripLen, 3);
-    gripH = Math.max(gripH, 4);
-    ctx.beginPath();
-    // Gun body
-    ctx.rect(-gunBodyLen * 0.7, -gunBodyH/2, gunBodyLen, gunBodyH);
-    // Barrel
-    ctx.rect(gunBodyLen * 0.3, -barrelH/2, barrelLen, barrelH);
-    // Grip
-    ctx.rect(-gunBodyLen * 0.4, gunBodyH/2, gripLen, gripH);
-    ctx.fillStyle = 'rgba(80,80,80,0.9)';
-    ctx.fill();
-    ctx.strokeStyle = 'cyan';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Barrel tip marker
-    var tipR = Math.max(2, 0.05 * gunWorldLength * pxPerUnit);
-    ctx.beginPath();
-    ctx.arc(gunBodyLen * 0.3 + barrelLen, 0, tipR, 0, Math.PI * 2);
-    ctx.fillStyle = 'cyan';
-    ctx.fill();
-
-    ctx.restore();
-
-    // Calculate bullet spawn position (offset from barrel by barrelDistance)
-    var bulletSpawnX = barrelPos.x + gunDir.x * gunModel.barrelDistance;
-    var bulletSpawnY = barrelPos.y + gunDir.y * gunModel.barrelDistance;
-    var bulletSpawnZ = barrelPos.z + gunDir.z * gunModel.barrelDistance;
-    var bulletDx = bulletSpawnX - camera.x;
-    var bulletDy = bulletSpawnY - camera.y;
-    var bulletDist = bulletDx * fx + bulletDy * fy;
-
-    // Draw bullet spawn position (gray dot) - scaled to world units
-    var spawnR = Math.max(3, bulletSize * 2 * Math.min(scaleX, scaleY));
-    var bulletScreen = toScreen(bulletDist, bulletSpawnZ);
-    ctx.beginPath();
-    ctx.arc(bulletScreen.x, bulletScreen.y, spawnR, 0, Math.PI * 2);
-    ctx.fillStyle = '#888';
-    ctx.fill();
-    ctx.strokeStyle = 'white';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Draw line from gun to bullet spawn
-    ctx.beginPath();
-    ctx.moveTo(gunScreen.x, gunScreen.y);
-    ctx.lineTo(bulletScreen.x, bulletScreen.y);
-    ctx.strokeStyle = 'rgba(255,100,100,0.7)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Draw barrel direction line (orange - where bullets will go)
-    var barrelEndDist = 200;  // world units ahead
-    var barrelEndZ;
-
-    if (gunModel.pivotMode === 'barrel') {
-        // ADS mode: use ACTUAL shooting pitch (same formula as bullet spawn)
-        // Bullets go toward screen center, not horizon-based pitch
-        var aimPitch = Math.atan((camera.horizon - screenCenterY) / camera.focalLength);
-        barrelEndZ = barrelPos.z + Math.tan(aimPitch) * barrelEndDist;
-    } else {
-        // Hip fire mode: barrel follows gun's own direction
-        var barrelFwdComponent = gunDir.x * fx + gunDir.y * fy;
-        barrelEndZ = barrelPos.z + (-gunDir.z / Math.abs(barrelFwdComponent || 0.01)) * barrelEndDist;
-    }
-    var barrelStart = toScreen(gunDist, barrelPos.z);
-    var barrelEnd = toScreen(gunDist + barrelEndDist, barrelEndZ);
-    ctx.beginPath();
-    ctx.moveTo(barrelStart.x, barrelStart.y);
-    ctx.lineTo(barrelEnd.x, barrelEnd.y);
-    ctx.strokeStyle = 'orange';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Draw pivot point marker (magenta diamond)
-    var pivotSize = 4;
-    ctx.beginPath();
-    ctx.moveTo(pivotScreenPos.x, pivotScreenPos.y - pivotSize);
-    ctx.lineTo(pivotScreenPos.x + pivotSize, pivotScreenPos.y);
-    ctx.lineTo(pivotScreenPos.x, pivotScreenPos.y + pivotSize);
-    ctx.lineTo(pivotScreenPos.x - pivotSize, pivotScreenPos.y);
-    ctx.closePath();
-    ctx.fillStyle = '#ff00ff';  // magenta
-    ctx.fill();
-    ctx.strokeStyle = 'white';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Title with mode indicator
+    // Title
     ctx.fillStyle = 'white';
     ctx.font = '10px Arial';
-    var modeText = gunModel.pivotMode === 'barrel' ? '[ADS]' : '[HIP]';
-    ctx.fillText('SIDE VIEW ' + modeText + ' [' + sideViewZoomRange + '] Z=zoom', sx + 5, sy + 12);
+    ctx.fillText('SIDE VIEW [' + sideViewZoomRange + '] Z=zoom', sx + 5, sy + 12);
 }
 
 // Legend box at top-left corner
 function DrawMinimapLegend(ctx){
     var mmScale = uiScale.minimap;
     var width = Math.floor(200 * mmScale);
-    var height = Math.floor(86 * mmScale);  // increased for 5 rows
+    var height = Math.floor(58 * mmScale);
     var margin = Math.floor(10 * mmScale);
     var lx = margin;  // top-left corner
     var ly = margin;
@@ -717,30 +373,16 @@ function DrawMinimapLegend(ctx){
     var row1 = ly + 14;
     var row2 = ly + 28;
     var row3 = ly + 42;
-    var row4 = ly + 56;
-    var row5 = ly + 70;
 
     ctx.fillStyle = 'yellow';
     ctx.fillText('\u25CFplayer', col1, row1);
-    ctx.fillStyle = 'red';
-    ctx.fillText('\u25CFbullet', col2, row1);
-
-    ctx.fillStyle = 'cyan';
-    ctx.fillText('\u25A0gun', col1, row2);
-    ctx.fillStyle = 'orange';
-    ctx.fillText('\u2014aim', col2, row2);
-
-    ctx.fillStyle = '#888';
-    ctx.fillText('\u25CFspawn', col1, row3);
     ctx.fillStyle = 'rgba(0,100,255,1)';
-    ctx.fillText('\u2014view', col2, row3);
+    ctx.fillText('\u2014view', col2, row1);
 
     ctx.fillStyle = '#00ff88';
-    ctx.fillText('|jump', col1, row4);
-    ctx.fillStyle = '#ff00ff';
-    ctx.fillText('\u25C6pivot', col2, row4);
-
-    // Show current mode
-    ctx.fillStyle = 'white';
-    ctx.fillText(gunModel.pivotMode === 'barrel' ? 'Mode: ADS' : 'Mode: Hip', col1, row5);
+    ctx.fillText('|jump', col1, row2);
+    ctx.fillStyle = '#ff0000';
+    ctx.fillText('\u25A0cube', col2, row2);
+    ctx.fillStyle = 'rgba(255,255,0,0.9)';
+    ctx.fillText('\u25B3fov', col1, row3);
 }
